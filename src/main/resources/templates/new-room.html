@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Room</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f6f8;
+            color: #222222;
+        }
+
+        .page-container {
+            max-width: 600px;
+            margin: 50px auto;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin: 0;
+        }
+
+        .back-link {
+            display: inline-block;
+            padding: 10px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            border: 1px solid #dddddd;
+            background-color: white;
+            color: #2f6fed;
+        }
+
+        .back-link:hover {
+            background-color: #eeeeee;
+        }
+
+        .room-form {
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            box-sizing: border-box;
+            border: 1px solid #cccccc;
+            border-radius: 6px;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2f6fed;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            background-color: #2f6fed;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #245bd1;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .page-container {
+                margin: 25px auto;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .room-form {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <div class="page-header">
+
+        <h1>Create Room</h1>
+
+        <a class="back-link"
+           th:href="@{/rooms}">
+            Back to Rooms
+        </a>
+
+    </div>
+
+
+    <form class="room-form"
+          th:action="@{/rooms}"
+          th:object="${room}"
+          method="post">
+
+        <label for="roomNumber">
+            Room Number
+        </label>
+
+        <input
+                id="roomNumber"
+                type="text"
+                th:field="*{roomNumber}"
+                placeholder="Example: 305"
+                required>
+
+        <button type="submit">
+            Create Room
+        </button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

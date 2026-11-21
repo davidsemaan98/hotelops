@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Form</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f6f8;
+            color: #222222;
+        }
+
+        .page-container {
+            max-width: 700px;
+            margin: 40px auto;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin: 0;
+        }
+
+        .back-link {
+            display: inline-block;
+            padding: 10px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            border: 1px solid #dddddd;
+            background-color: white;
+            color: #2f6fed;
+        }
+
+        .back-link:hover {
+            background-color: #eeeeee;
+        }
+
+        .user-form {
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            box-sizing: border-box;
+            border: 1px solid #cccccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #2f6fed;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 25px;
+            border: none;
+            border-radius: 6px;
+            background-color: #2f6fed;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #245bd1;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .page-container {
+                margin: 25px auto;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .user-form {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <div class="page-header">
+
+        <h1 th:text="${user.id == null ? 'Create User' : 'Edit User'}">
+            User Form
+        </h1>
+
+        <a class="back-link"
+           th:href="@{/users}">
+            Back to Users
+        </a>
+
+    </div>
+
+    <form class="user-form"
+          th:action="@{/users}"
+          th:object="${user}"
+          method="post">
+
+        <input type="hidden"
+               th:field="*{id}">
+
+        <label for="username">
+            Username
+        </label>
+
+        <input id="username"
+               type="text"
+               th:field="*{username}"
+               required>
+
+
+        <label for="password">
+            Password
+        </label>
+
+        <input id="password"
+               type="password"
+               th:field="*{password}">
+
+
+        <label for="fullName">
+            Full Name
+        </label>
+
+        <input id="fullName"
+               type="text"
+               th:field="*{fullName}"
+               required>
+
+
+        <label for="role">
+            Role
+        </label>
+
+        <select id="role"
+                th:field="*{role}">
+
+            <option value="STAFF">Staff</option>
+            <option value="SUPERVISOR">Supervisor</option>
+            <option value="MANAGER">Manager</option>
+            <option value="RECEPTIONIST">Receptionist</option>
+
+        </select>
+
+
+        <label for="department">
+            Department
+        </label>
+
+        <select id="department"
+                th:field="*{department}">
+
+            <option value="Housekeeping">Housekeeping</option>
+            <option value="Maintenance">Maintenance</option>
+            <option value="Room Service">Room Service</option>
+            <option value="Front Office">Front Office</option>
+            <option value="Minibar">Minibar</option>
+            <option value="Security">Security</option>
+            <option value="Other">Other</option>
+
+        </select>
+
+
+        <button type="submit">
+            Save User
+        </button>
+
+    </form>
+
+</div>
+
+</body>
+</html>
+```

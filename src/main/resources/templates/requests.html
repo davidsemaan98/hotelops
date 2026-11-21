@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="20">
+
+    <title>Hotel Requests</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f6f8;
+            color: #222222;
+        }
+
+        .page-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin: 0;
+        }
+
+        h2 {
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+
+        .navigation {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .navigation a {
+            display: inline-block;
+            padding: 10px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            background-color: white;
+            color: #2f6fed;
+            border: 1px solid #dddddd;
+        }
+
+        .navigation a:hover {
+            background-color: #eeeeee;
+        }
+
+        .navigation .primary-link {
+            background-color: #2f6fed;
+            color: white;
+            border-color: #2f6fed;
+        }
+
+        .navigation .primary-link:hover {
+            background-color: #245bd1;
+        }
+
+        .navigation .logout-link {
+            color: #b42318;
+        }
+
+        .empty-message {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            color: #666666;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            background-color: white;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1200px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            vertical-align: top;
+            border-bottom: 1px solid #e1e1e1;
+        }
+
+        th {
+            background-color: #eeeeee;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        tr:hover td {
+            background-color: #fafafa;
+        }
+
+        select {
+            width: 100%;
+            min-width: 140px;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #cccccc;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .action-form {
+            margin-top: 8px;
+        }
+
+        button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            background-color: #2f6fed;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        button:hover {
+            background-color: #245bd1;
+        }
+
+        .delete-button {
+            background-color: #b42318;
+        }
+
+        .delete-button:hover {
+            background-color: #8f1c14;
+        }
+
+        .status {
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 15px;
+            }
+
+            .page-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .navigation {
+                width: 100%;
+            }
+
+            .navigation a {
+                flex: 1;
+                text-align: center;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            h2 {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <div class="page-header">
+
+        <h1>Hotel Requests</h1>
+
+        <div class="navigation">
+
+            <a class="primary-link"
+               th:if="${role == 'MANAGER' or role == 'RECEPTIONIST'}"
+               th:href="@{/requests/new}">
+                Create New Request
+            </a>
+
+            <a th:if="${role == 'MANAGER'}"
+               th:href="@{/users}">
+                Users
+            </a>
+
+            <a th:if="${role == 'MANAGER'}"
+               th:href="@{/rooms}">
+                Rooms
+            </a>
+
+            <a class="logout-link"
+               th:href="@{/logout}">
+                Logout
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <h2>Active Requests</h2>
+
+    <p class="empty-message"
+       th:if="${#lists.isEmpty(activeRequests)}">
+        No active requests.
+    </p>
+
+    <div class="table-container"
+         th:if="${!#lists.isEmpty(activeRequests)}">
+
+        <table>
+
+            <tr>
+                <th>ID</th>
+                <th>Room Number</th>
+                <th>Request Type</th>
+                <th>Department</th>
+                <th>Description</th>
+                <th>Assigned To</th>
+                <th>Status</th>
+                <th>Created At</th>
+                <th>In Progress At</th>
+                <th>Completed At</th>
+
+                <th th:if="${role != 'RECEPTIONIST'}">
+                    Action
+                </th>
+
+                <th th:if="${role == 'MANAGER'}">
+                    Delete
+                </th>
+            </tr>
+
+
+            <tr th:each="request : ${activeRequests}">
+
+                <td th:text="${request.id}"></td>
+
+                <td th:text="${request.roomNumber}"></td>
+
+                <td th:text="${request.requestType}"></td>
+
+                <td th:text="${request.department}"></td>
+
+                <td th:text="${request.description}"></td>
+
+
+                <td>
+
+                    <span th:text="${request.assignedTo}"></span>
+
+                    <form class="action-form"
+                          th:if="${role == 'MANAGER' or role == 'SUPERVISOR'}"
+                          th:action="@{/requests/{id}/assign(id=${request.id})}"
+                          method="post">
+
+                        <select name="assignedTo">
+
+                            <option value="">
+                                Select staff
+                            </option>
+
+                            <option th:each="staffUser : ${staffUsers}"
+                                    th:if="${staffUser.department == request.department}"
+                                    th:value="${staffUser.fullName}"
+                                    th:text="${staffUser.fullName}">
+                            </option>
+
+                        </select>
+
+                        <button type="submit">
+                            Assign
+                        </button>
+
+                    </form>
+
+                </td>
+
+
+                <td class="status"
+                    th:text="${request.status}">
+                </td>
+
+
+                <td th:text="${request.createdAt != null
+                        ? #temporals.format(request.createdAt, 'dd/MM/yyyy HH:mm')
+                        : ''}">
+                </td>
+
+
+                <td th:text="${request.inProgressAt != null
+                        ? #temporals.format(request.inProgressAt, 'dd/MM/yyyy HH:mm')
+                        : ''}">
+                </td>
+
+
+                <td th:text="${request.completedAt != null
+                        ? #temporals.format(request.completedAt, 'dd/MM/yyyy HH:mm')
+                        : ''}">
+                </td>
+
+
+                <td th:if="${role != 'RECEPTIONIST'}">
+
+                    <form class="action-form"
+                          th:if="${role == 'STAFF'
+                                or role == 'SUPERVISOR'
+                                or role == 'MANAGER'}"
+                          th:action="@{/requests/{id}/status(id=${request.id})}"
+                          method="post">
+
+                        <select name="status">
+
+                            <option value="NEW"
+                                    th:selected="${request.status == 'NEW'}">
+                                NEW
+                            </option>
+
+                            <option value="IN_PROGRESS"
+                                    th:selected="${request.status == 'IN_PROGRESS'}">
+                                IN_PROGRESS
+                            </option>
+
+                            <option value="COMPLETED"
+                                    th:selected="${request.status == 'COMPLETED'}">
+                                COMPLETED
+                            </option>
+
+                        </select>
+
+                        <button type="submit">
+                            Update
+                        </button>
+
+                    </form>
+
+                </td>
+
+
+                <td th:if="${role == 'MANAGER'}">
+
+                    <form th:action="@{/requests/{id}/delete(id=${request.id})}"
+                          method="post">
+
+                        <button class="delete-button"
+                                type="submit"
+                                onclick="return confirm('Are you sure you want to delete this request?')">
+                            Delete
+                        </button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+
+        </table>
+
+    </div>
+
+
+    <h2>Completed Requests</h2>
+
+    <p class="empty-message"
+       th:if="${#lists.isEmpty(completedRequests)}">
+        No completed requests yet.
+    </p>
+
+    <div class="table-container"
+         th:if="${!#lists.isEmpty(completedRequests)}">
+
+        <table>
+
+            <tr>
+                <th>ID</th>
+                <th>Room Number</th>
+                <th>Request Type</th>
+                <th>Department</th>
+                <th>Description</th>
+                <th>Assigned To</th>
+                <th>Status</th>
+                <th>Created At</th>
+                <th>In Progress At</th>
+                <th>Completed At</th>
+
+                <th th:if="${role == 'MANAGER'}">
+                    Delete
+                </th>
+            </tr>
+
+
+            <tr th:each="request : ${completedRequests}">
+
+                <td th:text="${request.id}"></td>
+
+                <td th:text="${request.roomNumber}"></td>
+
+                <td th:text="${request.requestType}"></td>
+
+                <td th:text="${request.department}"></td>
+
+                <td th:text="${request.description}"></td>
+
+                <td th:text="${request.assignedTo}"></td>
+
+                <td class="status"
+                    th:text="${request.status}">
+                </td>
+
+
+                <td th:text="${request.createdAt != null
+                        ? #temporals.format(request.createdAt, 'dd/MM/yyyy HH:mm')
+                        : ''}">
+                </td>
+
+
+                <td th:text="${request.inProgressAt != null
+                        ? #temporals.format(request.inProgressAt, 'dd/MM/yyyy HH:mm')
+                        : ''}">
+                </td>
+
+
+                <td th:text="${request.completedAt != null
+                        ? #temporals.format(request.completedAt, 'dd/MM/yyyy HH:mm')
+                        : ''}">
+                </td>
+
+
+                <td th:if="${role == 'MANAGER'}">
+
+                    <form th:action="@{/requests/{id}/delete(id=${request.id})}"
+                          method="post">
+
+                        <button class="delete-button"
+                                type="submit"
+                                onclick="return confirm('Are you sure you want to delete this request?')">
+                            Delete
+                        </button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

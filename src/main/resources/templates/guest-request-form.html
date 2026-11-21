@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guest Request</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 700px;
+            margin: 30px auto;
+            padding: 0 20px;
+            background-color: #f5f6f8;
+            color: #222222;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+
+        .room-number {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .request-form {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 1px solid #cccccc;
+            border-radius: 6px;
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 12px 20px;
+            width: 100%;
+            border: none;
+            border-radius: 6px;
+            background-color: #2f6fed;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #245bd1;
+        }
+
+        .empty-message {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            color: #666666;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 25px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 700px;
+            border-collapse: collapse;
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #dddddd;
+        }
+
+        th {
+            background-color: #eeeeee;
+        }
+
+        tr:hover {
+            background-color: #f8f8f8;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                margin: 20px auto;
+                padding: 0 15px;
+            }
+
+            .request-form {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            h2 {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Guest Request</h1>
+
+<p class="room-number" th:text="${roomNumber}"></p>
+
+<form class="request-form"
+      th:action="@{/guest/request}"
+      method="post">
+
+    <label for="requestType">Request Type:</label>
+
+    <select id="requestType" name="requestType">
+        <option value="In-room Dining">In-room Dining</option>
+        <option value="Towels">Towels</option>
+        <option value="Pillows">Pillows</option>
+        <option value="Bed Sheets">Bed Sheets</option>
+        <option value="Duvet/Blanket">Duvet/Blanket</option>
+        <option value="Housekeeping">Housekeeping</option>
+        <option value="Maintenance">Maintenance</option>
+        <option value="Minibar">Minibar</option>
+        <option value="Luggage Assistance">Luggage Assistance</option>
+        <option value="Other">Other</option>
+    </select>
+
+    <label for="description">What do you need?</label>
+
+    <textarea id="description"
+              name="description"
+              placeholder="Describe your request..."></textarea>
+
+    <button type="submit">
+        Send Request
+    </button>
+
+</form>
+
+<p th:text="${submittedDescription}"></p>
+
+
+<h2>Active Requests</h2>
+
+<p class="empty-message"
+   th:if="${#lists.isEmpty(activeGuestRequests)}">
+    No active requests.
+</p>
+
+<div class="table-container"
+     th:if="${!#lists.isEmpty(activeGuestRequests)}">
+
+    <table>
+
+        <tr>
+            <th>Request Type</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Created At</th>
+            <th>In Progress At</th>
+            <th>Completed At</th>
+        </tr>
+
+        <tr th:each="request : ${activeGuestRequests}">
+
+            <td th:text="${request.requestType}"></td>
+
+            <td th:text="${request.description}"></td>
+
+            <td th:text="${request.status == 'IN_PROGRESS'
+                    ? 'In Progress'
+                    : request.status == 'COMPLETED'
+                    ? 'Completed'
+                    : 'New'}">
+            </td>
+
+            <td th:text="${request.createdAt != null
+                    ? #temporals.format(request.createdAt, 'dd/MM/yyyy HH:mm')
+                    : ''}">
+            </td>
+
+            <td th:text="${request.inProgressAt != null
+                    ? #temporals.format(request.inProgressAt, 'dd/MM/yyyy HH:mm')
+                    : ''}">
+            </td>
+
+            <td th:text="${request.completedAt != null
+                    ? #temporals.format(request.completedAt, 'dd/MM/yyyy HH:mm')
+                    : ''}">
+            </td>
+
+        </tr>
+
+    </table>
+
+</div>
+
+
+<h2>Completed Requests</h2>
+
+<p class="empty-message"
+   th:if="${#lists.isEmpty(completedGuestRequests)}">
+    No completed requests yet.
+</p>
+
+<div class="table-container"
+     th:if="${!#lists.isEmpty(completedGuestRequests)}">
+
+    <table>
+
+        <tr>
+            <th>Request Type</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Created At</th>
+            <th>In Progress At</th>
+            <th>Completed At</th>
+        </tr>
+
+        <tr th:each="request : ${completedGuestRequests}">
+
+            <td th:text="${request.requestType}"></td>
+
+            <td th:text="${request.description}"></td>
+
+            <td>Completed</td>
+
+            <td th:text="${request.createdAt != null
+                    ? #temporals.format(request.createdAt, 'dd/MM/yyyy HH:mm')
+                    : ''}">
+            </td>
+
+            <td th:text="${request.inProgressAt != null
+                    ? #temporals.format(request.inProgressAt, 'dd/MM/yyyy HH:mm')
+                    : ''}">
+            </td>
+
+            <td th:text="${request.completedAt != null
+                    ? #temporals.format(request.completedAt, 'dd/MM/yyyy HH:mm')
+                    : ''}">
+            </td>
+
+        </tr>
+
+    </table>
+
+</div>
+
+</body>
+</html>

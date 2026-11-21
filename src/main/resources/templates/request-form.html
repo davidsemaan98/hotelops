@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Hotel Request</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f6f8;
+            color: #222222;
+        }
+
+        .page-container {
+            max-width: 700px;
+            margin: 40px auto;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin: 0;
+        }
+
+        .back-link {
+            display: inline-block;
+            padding: 10px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            border: 1px solid #dddddd;
+            background-color: white;
+            color: #2f6fed;
+        }
+
+        .back-link:hover {
+            background-color: #eeeeee;
+        }
+
+        .request-form {
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            box-sizing: border-box;
+            border: 1px solid #cccccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #2f6fed;
+        }
+
+        .error-message {
+            color: #b42318;
+            font-size: 14px;
+            margin-top: 6px;
+            margin-bottom: 0;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 25px;
+            border: none;
+            border-radius: 6px;
+            background-color: #2f6fed;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #245bd1;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .page-container {
+                margin: 25px auto;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .request-form {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <div class="page-header">
+
+        <h1>Create Hotel Request</h1>
+
+        <a class="back-link"
+           th:href="@{/requests}">
+            Back to Requests
+        </a>
+
+    </div>
+
+
+    <form class="request-form"
+          th:action="@{/requests}"
+          th:object="${hotelRequest}"
+          method="post">
+
+        <label for="roomNumber">
+            Room Number
+        </label>
+
+        <input id="roomNumber"
+               type="text"
+               th:field="*{roomNumber}"
+               placeholder="Example: 305">
+
+        <p class="error-message"
+           th:if="${#fields.hasErrors('roomNumber')}"
+           th:errors="*{roomNumber}">
+        </p>
+
+
+        <label for="requestType">
+            Request Type
+        </label>
+
+        <select id="requestType"
+                th:field="*{requestType}">
+
+            <option value="">
+                -- Select Request Type --
+            </option>
+
+            <option value="In-room Dining">In-room Dining</option>
+            <option value="Towels">Towels</option>
+            <option value="Pillows">Pillows</option>
+            <option value="Bed Sheets">Bed Sheets</option>
+            <option value="Duvet / Blanket">Duvet / Blanket</option>
+            <option value="Housekeeping">Housekeeping</option>
+            <option value="Maintenance">Maintenance</option>
+            <option value="Minibar">Minibar</option>
+            <option value="Luggage Assistance">Luggage Assistance</option>
+            <option value="Other">Other</option>
+
+        </select>
+
+        <p class="error-message"
+           th:if="${#fields.hasErrors('requestType')}"
+           th:errors="*{requestType}">
+        </p>
+
+
+        <label for="department">
+            Department
+        </label>
+
+        <select id="department"
+                th:field="*{department}">
+
+            <option value="">
+                -- Select the Department --
+            </option>
+
+            <option value="Housekeeping">Housekeeping</option>
+            <option value="Maintenance">Maintenance</option>
+            <option value="Room Service">Room Service</option>
+            <option value="Front Office">Front Office</option>
+            <option value="Other">Other</option>
+
+        </select>
+
+        <p class="error-message"
+           th:if="${#fields.hasErrors('department')}"
+           th:errors="*{department}">
+        </p>
+
+
+        <label for="description">
+            Description
+        </label>
+
+        <textarea id="description"
+                  th:field="*{description}"
+                  placeholder="Describe the guest request...">
+        </textarea>
+
+        <p class="error-message"
+           th:if="${#fields.hasErrors('description')}"
+           th:errors="*{description}">
+        </p>
+
+
+        <button type="submit">
+            Submit Request
+        </button>
+
+    </form>
+
+</div>
+
+</body>
+</html>
