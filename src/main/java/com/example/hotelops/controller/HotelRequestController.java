@@ -43,6 +43,7 @@ public class HotelRequestController {
 
         String role = loggedInUser.getRole();
         model.addAttribute("role", role);
+        model.addAttribute("loggedInUser", loggedInUser);
 
         List<HotelRequest> requests;
 

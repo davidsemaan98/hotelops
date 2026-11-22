@@ -8,6 +8,11 @@
     <title>Hotel Requests</title>
 
     <style>
+        .user-info {
+            margin-top: 6px;
+            font-size: 14px;
+            color: #666666;
+        }
         body {
             font-family: Arial, sans-serif;
             margin: 0;
@@ -194,7 +199,15 @@
 
     <div class="page-header">
 
-        <h1>Hotel Requests</h1>
+        <div>
+            <h1>Hotel Requests</h1>
+
+            <div class="user-info">
+                <span th:text="${loggedInUser.fullName}"></span>
+                -
+                <span th:text="${role}"></span>
+            </div>
+        </div>
 
         <div class="navigation">
 
