@@ -90,7 +90,7 @@ public class RoomController {
         //
         //That is the exact URL we eventually put inside the QR.
         String guestUrl =
-                "http://172.20.10.3:8080" +
+                "https://hotelops-demo.up.railway.app" +
                         "/guest/access?code=" +
                         savedRoom.getAccessCode();
         byte[] qrCodeBytes = qrCodeService.generateQrCode(guestUrl);
