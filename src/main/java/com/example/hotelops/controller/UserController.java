@@ -78,23 +78,39 @@ import java.util.List;
                  return "redirect:/login";
              if(!"MANAGER".equals(loggedInUser.getRole()))
                  return "redirect:/requests";
-       User user = userService.getUserById(id);
-       user.setPassword("");
-       model.addAttribute("user",user);
-    return "user-form";
-    }
+        User user = userService.getUserById(id);
+
+        if (user == null) {
+            return "redirect:/users";
+        }
+
+        user.setPassword("");
+        model.addAttribute("user", user);
+
+        return "user-form";}
 
 
     @PostMapping("/users/{id}/delete")
-    public String deleteUser(@PathVariable Long id , HttpSession session){
-             User loggedInUser = (User) session.getAttribute("loggedInUser");
-             if(loggedInUser == null)
-                 return"redirect:/login";
-             if(!"MANAGER".equals(loggedInUser.getRole()))
-                 return "redirect:/requests";
-             userService.deleteUser(id);
-             return "redirect:/users";
-    }
+    public String deleteUser(
+            @PathVariable Long id,
+            HttpSession session) {
+
+        User loggedInUser =
+                (User) session.getAttribute("loggedInUser");
+
+        if (loggedInUser == null)
+            return "redirect:/login";
+
+        if (!"MANAGER".equals(loggedInUser.getRole()))
+            return "redirect:/requests";
+
+        if (loggedInUser.getId().equals(id)) {
+            return "redirect:/users";
+        }
+
+        userService.deleteUser(id);
+
+        return "redirect:/users";}
 
 
     @GetMapping("/login")

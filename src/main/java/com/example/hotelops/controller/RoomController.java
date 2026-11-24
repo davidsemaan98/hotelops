@@ -1,6 +1,7 @@
 package com.example.hotelops.controller;
 
 import com.example.hotelops.model.Room;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -8,13 +9,13 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import com.example.hotelops.service.RoomService;
 import com.example.hotelops.service.QrCodeService;
-import jakarta.servlet.http.HttpServletRequest;
+
 import java.util.Base64;
 import com.google.zxing.WriterException;
 import java.io.IOException;
 import org.springframework.web.bind.annotation.PathVariable;
 import com.example.hotelops.model.User;
-import jakarta.servlet.http.HttpSession;
+
 
 @Controller
 public class RoomController {
@@ -53,7 +54,6 @@ public class RoomController {
     public String createRoom(
             @ModelAttribute Room room,
             Model model,
-            HttpServletRequest request,
             HttpSession session)
             throws WriterException, IOException {
         User loggedInUser =
@@ -127,7 +127,6 @@ public class RoomController {
     public String showRoom(
             @PathVariable Long id,
             Model model,
-            HttpServletRequest request,
             HttpSession session)
             throws WriterException, IOException {
         User loggedInUser =
