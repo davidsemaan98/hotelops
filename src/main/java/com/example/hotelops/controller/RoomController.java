@@ -148,7 +148,7 @@ public class RoomController {
         }
 
         String guestUrl =
-                "http://172.20.10.3:8080" +
+                "https://hotelops-demo.up.railway.app" +
                         "/guest/access?code=" +
                         room.getAccessCode();
 
