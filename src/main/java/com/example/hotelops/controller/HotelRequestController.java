@@ -1,5 +1,6 @@
 package com.example.hotelops.controller;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import com.example.hotelops.model.Room;
@@ -173,31 +174,74 @@ public String showRequestForm(
         return "redirect:/requests";
     }
     @GetMapping("/guest/request")
-        public String showGuestRequestPage (Model model ,HttpSession session){
-       String roomNumber = (String) session.getAttribute("guestRoomNumber");
-       if(roomNumber == null){
-           model.addAttribute("roomNumber", "No room linked to this session");
-       } else {
-           model.addAttribute("roomNumber" , "Room " + roomNumber);
-       }
+    public String showGuestRequestPage(
+            Model model,
+            HttpSession session) {
+
+        LocalDateTime guestAccessExpiresAt =
+                (LocalDateTime) session.getAttribute("guestAccessExpiresAt");
+
+        if (guestAccessExpiresAt == null ||
+                LocalDateTime.now().isAfter(guestAccessExpiresAt)) {
+
+            session.removeAttribute("guestRoomNumber");
+            session.removeAttribute("guestAccessExpiresAt");
+
+            model.addAttribute(
+                    "error",
+                    "Guest access has expired. Please scan the room QR code again."
+            );
+
+            return "guest-access";
+        }
+
+        String roomNumber =
+                (String) session.getAttribute("guestRoomNumber");
+
+        if (roomNumber == null) {
+            model.addAttribute(
+                    "roomNumber",
+                    "No room linked to this session"
+            );
+        } else {
+            model.addAttribute(
+                    "roomNumber",
+                    "Room " + roomNumber
+            );
+        }
+
         List<HotelRequest> guestRequests =
                 hotelRequestService.getRequestsByRoomNumber(roomNumber);
+
         List<HotelRequest> activeGuestRequests =
                 guestRequests.stream()
-                        .filter(request -> !"COMPLETED".equals(request.getStatus()))
+                        .filter(request ->
+                                !"COMPLETED".equals(request.getStatus()))
                         .toList();
 
         List<HotelRequest> completedGuestRequests =
                 guestRequests.stream()
-                        .filter(request -> "COMPLETED".equals(request.getStatus()))
+                        .filter(request ->
+                                "COMPLETED".equals(request.getStatus()))
                         .toList();
-        model.addAttribute("activeGuestRequests", activeGuestRequests);
-        model.addAttribute("completedGuestRequests", completedGuestRequests);
-        model.addAttribute("guestRequests", guestRequests);
+
+        model.addAttribute(
+                "activeGuestRequests",
+                activeGuestRequests
+        );
+
+        model.addAttribute(
+                "completedGuestRequests",
+                completedGuestRequests
+        );
+
+        model.addAttribute(
+                "guestRequests",
+                guestRequests
+        );
+
         return "guest-request-form";
-
     }
-
     @GetMapping("/guest/access")
     public String linkGuestRoom(
             @RequestParam(name = "code", required = false) String code,
@@ -212,34 +256,70 @@ public String showRequestForm(
         }
 
         session.setAttribute("guestRoomNumber", room.getRoomNumber());
+        session.setAttribute(
+                "guestAccessExpiresAt",
+                LocalDateTime.now().plusHours(5)
+        );
 
         return "redirect:/guest/request";
     }
 
     @PostMapping("/guest/request")
     public String submitGuestRequest(
-            @RequestParam  String description,
+            @RequestParam String description,
             @RequestParam String requestType,
             HttpSession session,
             Model model,
             RedirectAttributes redirectAttributes
-    ){
-        String roomNumber = (String) session.getAttribute("guestRoomNumber");
-        if (roomNumber == null){
-            model.addAttribute("roomNumber" , "No room linked To this session");
+    ) {
+
+        LocalDateTime guestAccessExpiresAt =
+                (LocalDateTime) session.getAttribute("guestAccessExpiresAt");
+
+        if (guestAccessExpiresAt == null ||
+                LocalDateTime.now().isAfter(guestAccessExpiresAt)) {
+
+            session.removeAttribute("guestRoomNumber");
+            session.removeAttribute("guestAccessExpiresAt");
+
+            model.addAttribute(
+                    "error",
+                    "Guest access has expired. Please scan the room QR code again."
+            );
+
+            return "guest-access";
+        }
+
+        String roomNumber =
+                (String) session.getAttribute("guestRoomNumber");
+
+        if (roomNumber == null) {
+            model.addAttribute(
+                    "roomNumber",
+                    "No room linked To this session"
+            );
             return "guest-request-form";
         }
-        model.addAttribute("roomNumber", "Room " + roomNumber);
+
+        model.addAttribute(
+                "roomNumber",
+                "Room " + roomNumber
+        );
 
         if (description.isBlank()) {
-            model.addAttribute("submittedDescription", "Please describe what you need.");
+            model.addAttribute(
+                    "submittedDescription",
+                    "Please describe what you need."
+            );
             return "guest-request-form";
         }
 
         HotelRequest request = new HotelRequest();
+
         request.setRoomNumber(roomNumber);
         request.setRequestType(requestType);
         request.setDescription(description);
+
         switch (requestType) {
 
             case "Towels":
@@ -270,17 +350,19 @@ public String showRequestForm(
                 request.setDepartment("Front Office");
                 break;
         }
+
         request.setStatus("NEW");
 
         hotelRequestService.createRequest(request);
 
-//RedirectAttributes lets us carry a temporary message across the redirect so the guest sees “Request sent successfully.” on the next page.
         redirectAttributes.addFlashAttribute(
                 "submittedDescription",
                 "Request sent successfully for Room "
                         + roomNumber
                         + " - "
-                        + requestType);
+                        + requestType
+        );
+
         return "redirect:/guest/request";
     }
     @PostMapping("/requests/{id}/delete")
