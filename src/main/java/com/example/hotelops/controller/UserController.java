@@ -110,8 +110,8 @@ import java.util.List;
 
         userService.deleteUser(id);
 
-        return "redirect:/users";}
-
+        return "redirect:/users";
+    }
 
     @GetMapping("/login")
     public String showLoginPage() {
