@@ -81,3 +81,17 @@ The production environment uses:
 - Audit logs for request activity
 - Password reset and account-security features
 - Multi-hotel / multi-tenant support
+
+## Screenshots
+
+### Login
+![HotelOps Login](screenshots/login.png)
+
+### Manager Requests
+![Manager Requests](screenshots/requests.png)
+
+### Room QR Access
+![Room QR](screenshots/room-qr.png)
+
+### Guest Request
+![Guest Request](screenshots/guest-request.png)
