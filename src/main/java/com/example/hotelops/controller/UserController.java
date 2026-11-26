@@ -113,6 +113,11 @@ import java.util.List;
         return "redirect:/users";
     }
 
+    @GetMapping("/")
+    public String home() {
+        return "redirect:/login";
+    }
+
     @GetMapping("/login")
     public String showLoginPage() {
              return "login";
