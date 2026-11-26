@@ -85,13 +85,16 @@ The production environment uses:
 ## Screenshots
 
 ### Login
-![HotelOps Login](screenshots/login.png)
+![HotelOps Login](screenshots/Login.png)
 
 ### Manager Requests
-![Manager Requests](screenshots/requests.png)
+![Manager Requests](screenshots/Requests.png)
+
+### Room Details
+![Room Details](screenshots/Room-Details.png)
 
 ### Room QR Access
-![Room QR](screenshots/room-qr.png)
+![Room QR](screenshots/RoomQr.png)
 
 ### Guest Request
-![Guest Request](screenshots/guest-request.png)
+![Guest Request](screenshots/Guest-request.png)
